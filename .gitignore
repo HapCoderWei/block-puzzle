@@ -1,0 +1,4 @@
+node_modules/
+.cloudflare/
+dist/
+.DS_Store

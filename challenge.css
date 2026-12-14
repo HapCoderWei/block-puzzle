@@ -1,0 +1,32 @@
+.card {max-height:calc(100dvh - 20px); overflow-y:auto; overscroll-behavior:contain}
+.title-card .big-logo{height:82px;width:105px}
+.title-card .title-name{font-size:29px!important;margin-bottom:14px!important}
+.card #modes button,.card .plain{font-size:15px;padding:11px}
+.card .day{background:#226653;color:white;box-shadow:0 3px 0 #154b3c}
+.card .plain{background:transparent;color:#865028;margin:5px 0 0;text-decoration:underline;text-underline-offset:3px}
+.card button,.source,summary,.backup label{cursor:pointer}
+#modeLabel{display:block;font-size:16px;color:#226653;margin:0 0 14px}
+#modeLabel[hidden],.challenge #replayBtn,.challenge #titleReplayBtn,.challenge #nextBtn{display:none}
+#modeInfo,.challenge-note,#notice{white-space:pre-line;font-size:13px;line-height:1.6;margin:13px auto 6px;color:#664627;font-variant-numeric:tabular-nums}
+#modeInfo:empty,#notice:empty{display:none}
+.source{display:inline-block;margin:12px 0 0;font-size:13px;color:#745436;text-underline-offset:3px}
+.language-setting{margin-top:4px}
+#tools{color:var(--ink);touch-action:pan-y;margin:auto}
+#tools::backdrop{background:#452b1c80;backdrop-filter:blur(3px)}
+#tools p{font-size:14px;line-height:1.45;white-space:pre-line}
+#tools input:not([type=file]){font:inherit;font-size:16px;width:100%;padding:10px;border:1px solid #b78a62;border-radius:9px;background:white;color:#38291e;margin:6px 0 14px;user-select:text;-webkit-user-select:text}
+#oldLevel{text-align:center}
+#tools details{margin-top:22px;font-size:14px}
+.backup{display:flex;gap:8px}
+.backup button,.backup label{position:relative;flex:1;overflow:hidden;background:#f9e3c6;border-radius:10px;font-size:14px;padding:10px;font-weight:bold}
+.backup input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.backup label:focus-within{outline:2px solid #226653}
+.challenge #levelLabel{font-size:13px;white-space:normal;text-align:center;line-height:1.15}
+.challenge header .brand h1{display:none}
+@media(max-width:620px){.challenge #levelLabel{position:static;transform:none;margin-right:auto;max-width:145px}.challenge header .brand{display:none}}
+@media(max-height:620px){.title-card .big-logo{height:48px}.card{padding:13px 18px}.card button{padding:10px}.title-card .title-name{font-size:24px!important;margin-bottom:9px!important}}
+@media(prefers-reduced-motion:reduce){.card{animation:none}}
+.day{margin-top:13px}
+#modes #modeInfo{margin:7px 0 4px}
+.challenge .language-setting{margin-top:14px}
+#tools input[readonly]{text-overflow:ellipsis}

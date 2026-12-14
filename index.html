@@ -14,13 +14,13 @@
 <meta property="og:type" content="website">
 <meta property="og:title" data-i18n-content="game.title" content="블록 퍼즐">
 <meta property="og:description" content="">
-<meta property="og:url" content="https://aaffffffffff123-lang.github.io/block-puzzle/">
-<meta property="og:image" content="https://aaffffffffff123-lang.github.io/block-puzzle/og.png?v=1">
+<meta property="og:url" content="https://game.puzzleblocktorture.com/">
+<meta property="og:image" content="https://game.puzzleblocktorture.com/og.png?v=1">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" data-i18n-content="game.title" content="블록 퍼즐">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://aaffffffffff123-lang.github.io/block-puzzle/og.png?v=1">
+<meta name="twitter:image" content="https://game.puzzleblocktorture.com/og.png?v=1">
 <style>
 :root{
   --ink:#3a2c22; --ink2:#6f5a49; --paper:#fffaf1; --bar:#fff6e8; --line:#ecdcc4;
@@ -134,6 +134,8 @@ html:lang(zh){font-family:system-ui,sans-serif}
 }
 #titleDlg .card,#pauseDlg .card{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}
 </style>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="challenge.css">
 </head>
 <body>
 <main>
@@ -233,6 +235,27 @@ html:lang(zh){font-family:system-ui,sans-serif}
   <button class="secondary" id="pickBack" data-i18n="back">돌아가기</button>
 </div></div>
 <button id="reload" data-i18n="reload">화면을 다시 불러오기</button>
+<dialog id="tools" class="card">
+  <form id="restoreForm" hidden>
+    <h2 data-word="2"></h2><p data-word="4"></p>
+    <label><span data-word="3"></span>
+      <input id="oldLevel" inputmode="numeric" autocomplete="off" maxlength="5" pattern="[1-9][0-9]{0,4}" required placeholder="15">
+    </label>
+    <button class="primary" data-word="5"></button>
+    <details><summary data-word="27"></summary><p data-word="32"></p>
+      <div class="backup"><button type="button" id="export" data-word="28"></button>
+      <label><span data-word="29"></span><input id="import" type="file" accept="application/json,.json"></label></div>
+    </details>
+  </form>
+  <div id="shareBox" hidden>
+    <h2 id="inviteLabel"></h2><p id="inviteBody"></p><input id="link" aria-label="URL" readonly>
+    <button class="primary" id="copy" data-word="14"></button>
+    <button class="secondary" id="native" data-word="16"></button>
+  </div>
+  <p role="status" id="notice"></p><button id="dismiss" class="plain" data-word="6"></button>
+</dialog>
+<script src="challenges.js"></script>
+<script src="challenge-ui.js"></script>
 <script src="game-i18n.js?v=2"></script>
 <script src="messages.js?v=2"></script>
 <script>
@@ -1868,9 +1891,9 @@ function addStain(x, z, y, ci, r) {
 }
 function stainFrom(q) { const p = q.mesh.position; if (Math.max(Math.abs(p.x), Math.abs(p.z)) > BOARD.S / 2 + 0.03 || p.y < BOARD.surf - 0.05) return; addStain(p.x, p.z, p.y - 0.006, q.ci, q.r * 0.85); }
 function refreshStains() { for (const st of STAIN.list) st.mesh.material.opacity = stainOpacity(st); }
-function saveStains() { try { localStorage.setItem('bp.stains', JSON.stringify({ v: 1, s: STAIN.list.map(st => [+st.x.toFixed(3), +st.z.toFixed(3), +st.y.toFixed(3), st.ci, +st.r.toFixed(3), +st.rot.toFixed(2), +st.sq.toFixed(2), st.v, st.ld]) })); } catch (e) { } }
+function saveStains() { try { progressStore.setItem('bp.stains', JSON.stringify({ v: 1, s: STAIN.list.map(st => [+st.x.toFixed(3), +st.z.toFixed(3), +st.y.toFixed(3), st.ci, +st.r.toFixed(3), +st.rot.toFixed(2), +st.sq.toFixed(2), st.v, st.ld]) })); } catch (e) { } }
 function loadStains() {
-  let d = null; try { d = JSON.parse(localStorage.getItem('bp.stains') || 'null'); } catch (e) { d = null; }
+  let d = null; try { d = JSON.parse(progressStore.getItem('bp.stains') || 'null'); } catch (e) { d = null; }
   if (!d || d.v !== 1 || !Array.isArray(d.s)) return;
   for (const a of d.s) { if (!Array.isArray(a) || a.length < 9) continue; const st = { x: a[0], z: a[1], y: a[2], ci: a[3] % PALETTE.length, r: a[4], rot: a[5], sq: a[6], v: a[7], ld: a[8], max: a[2] > BOARD.surf + 0.05 ? 0.12 : 0.42 }; STAIN.list.push(st); stainMesh(st); }
 }
@@ -2108,7 +2131,9 @@ function clearPieces() {
 }
 function setupLevel(L) {
   clearPieces(); clearPuddles();
-  G.level = L; G.spec = levelSpec(L); const puz = buildPuzzle(G.spec); G.N = puz.n;
+  G.level = L; G.spec = round.mode === 'daily'
+    ? { L, tier: 2 + (round.seed & 1), seed: round.seed, cuts: 1, src: 'gen' }
+    : levelSpec(L); const puz = buildPuzzle(G.spec); G.N = puz.n;
   G.cutsTotal = G.cutsLeft = puz.cuts || 0;
   const r = rngFrom(G.spec.seed ^ 0x5bd1e995);
   const c0 = Math.floor(r() * PALETTE.length); const colors = PALETTE.map((_, i) => (c0 + i * 5) % PALETTE.length);
@@ -2124,6 +2149,7 @@ function setupLevel(L) {
   buildBoard(G.N);
   BIN.levelScale = 0; computeLayout(true);
   displayLevelLabels(L);
+  if (special) refreshModes?.();
   $('#redoBtn').classList.remove('nudge');
   updateCount(); controls();
   G.picture = null; G.clearShown = false;
@@ -2842,8 +2868,8 @@ function drawSmears() {
   SMEAR.tex.needsUpdate = true;
 }
 function addSmear(ci) { SMEAR.list.push({ ci, s: (Math.random() * 1e9) | 0, ld: G.clock }); while (SMEAR.list.length > 28) SMEAR.list.shift(); drawSmears(); saveSmears(); }
-function saveSmears() { try { localStorage.setItem('bp.sci', JSON.stringify({ v: 1, s: SMEAR.list.map(m => [m.ci, m.s, m.ld]) })); } catch (e) { } }
-function loadSmears() { let d = null; try { d = JSON.parse(localStorage.getItem('bp.sci') || 'null'); } catch (e) { d = null; } if (!d || d.v !== 1 || !Array.isArray(d.s)) return; for (const a of d.s) if (Array.isArray(a) && a.length >= 3) SMEAR.list.push({ ci: a[0] % PALETTE.length, s: a[1] | 0, ld: a[2] | 0 }); }
+function saveSmears() { try { progressStore.setItem('bp.sci', JSON.stringify({ v: 1, s: SMEAR.list.map(m => [m.ci, m.s, m.ld]) })); } catch (e) { } }
+function loadSmears() { let d = null; try { d = JSON.parse(progressStore.getItem('bp.sci') || 'null'); } catch (e) { d = null; } if (!d || d.v !== 1 || !Array.isArray(d.s)) return; for (const a of d.s) if (Array.isArray(a) && a.length >= 3) SMEAR.list.push({ ci: a[0] % PALETTE.length, s: a[1] | 0, ld: a[2] | 0 }); }
 function buildScissors() {
   const g = new THREE.Group();
   const steel = new THREE.MeshStandardMaterial({ color: 0xdfe4ea, metalness: 0.92, roughness: 0.2, envMap: ENV, envMapIntensity: 1.1 });
@@ -2883,7 +2909,7 @@ function startCutFx(p, seam) {
   const runs = seamRuns(p, seam);
   p.state = 'cutfx';
   c.fx = { style, t: 0, p, seam, runs, parts: null, shake: 0.4, snips: 0, done: false, u0: runs[0].u0, u1: runs[runs.length - 1].u1, trem: 0.6, srcW: p.w, srcH: p.h, fired: new Set(), follow: { t: 0, tgt: null, d: 0 } };
-  try { localStorage.setItem('bp.cutKnown', '1'); } catch (e) { }
+  try { progressStore.setItem('bp.cutKnown', '1'); } catch (e) { }
   if (style === 'scissors') {
     if (!SCI) SCI = buildScissors();
     drawSmears(); // what earlier cuts left on the blades has dried by now
@@ -3378,7 +3404,7 @@ function landInBin(p) {
   if (p !== G.dropping || !drop || drop.saving) return;
   storeBinPiece(p, drop); G.dropping = null; G.discarded++;
   if (drop.picture) {
-    G.mode = 'cleared'; G.modeT = 0;
+    G.mode = 'cleared'; G.modeT = 0; run.done(G);
     G.picture = drop.picture; G.frontier = drop.checkpoint.frontier;
     clearClock = drop.checkpoint.clock;
     saveClearRecords(drop.checkpoint);
@@ -3456,7 +3482,7 @@ function binSnapshot() {
   return { v: 1, merged: BINS.merged, sludgeDates: BINS.sludgeDates, items, clearClock };
 }
 function saveBin() {
-  try { localStorage.setItem('bp.bin', JSON.stringify(binSnapshot())); } catch (e) { }
+  try { progressStore.setItem('bp.bin', JSON.stringify(binSnapshot())); } catch (e) { }
 }
 function binPieceFrom(r) {
   let p;
@@ -3612,6 +3638,7 @@ function leaveBeat() {
 
 /* ---------- 19. clear + next level ---------- */
 function showClear() {
+  refreshModes();
   G.clearShown = true;
   if (!G.picture.saved) gameText.bind($('#clearSub'), 'saveUnconfirmed', { level: G.level });
   gameText.bind($('#nextBtn'), G.replay ? 'continueLevel' : 'nextLevel', { level: G.frontier });
@@ -3791,7 +3818,7 @@ function updateGame(dt) {
     separation(dt);
     if (G.modeT > G.introCamAt && !G.introCamStarted) { G.introCamStarted = true; camMove(G.camGame, 3.55, smoother); }
     let done = true; for (const p of G.pieces) { if (p.state === 'run') { updateRun(p, dt); done = false; } else if (p.state === 'pant' && p.pantT < 0.9) done = false; }
-    if (done && G.introCamStarted && G.camT >= 1) { G.mode = 'play'; G.modeT = 0; document.body.classList.remove('cinema'); say(); controls(); cutUI(); if (G.cutsTotal && !cutKnown()) say('hint.cutIntro'); }
+    if (done && G.introCamStarted && G.camT >= 1) { run.begin(); G.mode = 'play'; G.modeT = 0; document.body.classList.remove('cinema'); say(); controls(); cutUI(); if (G.cutsTotal && !cutKnown()) say('hint.cutIntro'); }
   } else if (G.mode === 'beat') updateBeat(dt);
   else if (G.mode === 'cleared') { if (G.modeT > 0.9 && BIN.open < 0.05 && !G.clearShown) showClear(); }
   else if (G.mode === 'lift') updateLift(dt);
@@ -3807,7 +3834,7 @@ function updateGame(dt) {
   }
   updateBin(dt); updateGuide(); updateParticles(dt); updatePuddles(dt);
 }
-function cutKnown() { try { return localStorage.getItem('bp.cutKnown') === '1'; } catch (e) { return false; } }
+function cutKnown() { try { return progressStore.getItem('bp.cutKnown') === '1'; } catch (e) { return false; } }
 
 
 /* ---------- 21. sound ---------- */
@@ -4294,7 +4321,7 @@ $('#helpBtn').addEventListener('click', () => {
   const h = findHint(G.selected);
   if (h && h.kind === 'stuck') { say('hint.stuck', true, 3.2); $('#redoBtn').classList.add('nudge'); SND.nope(); return; }
   if (h && h.kind === 'unknown') { say('hint.unknown', true); return; }
-  G.guide = h; if (G.guide) { showGuide(); SND.ui(); } say();
+  G.guide = h; if (G.guide) { run.hints++; showGuide(); SND.ui(); } say();
 });
 $('#cutBtn').addEventListener('click', () => {
   SND.unlock();
@@ -4354,18 +4381,30 @@ function playLevel(L) {
 }
 // earlier levels, picked from a grid
 let pickFrom = null;
-function openPicker(from) {
-  if (G.frontier <= 1) return;
+function openPicker(from, pickPage) {
+  if (special || G.frontier <= 1) return;
   pickFrom = from;
   const grid = $('#levelGrid'); grid.textContent = '';
-  for (let L = 1; L < G.frontier; L++) {
+  const end = G.frontier - 1;
+  const pageSize = 100;
+  const pageStart = Math.floor((Math.min(end, pickPage || G.level) - 1) / pageSize) * pageSize + 1;
+  const pageEnd = Math.min(end, pageStart + pageSize - 1);
+  const jump = (label, dest) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = label;
+    b.onclick = e => { e.stopPropagation(); openPicker(from, dest); };
+    b.style.gridColumn = '1/-1'; grid.append(b);
+  };
+  if (pageStart > 1) jump('↑ ' + (pageStart - pageSize) + ' – ' + (pageStart - 1), pageStart - 1);
+  for (let L = pageStart; L <= pageEnd; L++) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = L; b.dataset.level = L;
     if (L === G.level && G.mode !== 'title') b.className = 'here';
     grid.appendChild(b);
   }
+  if (pageEnd < end) jump('↓ ' + (pageEnd+1) + ' – ' + Math.min(end,pageEnd+pageSize), pageEnd+1);
   $(from === 'title' ? '#titleDlg' : '#pauseDlg').classList.remove('open');
   $('#pickDlg').classList.add('open');
-  const here = grid.querySelector('.here'); grid.scrollTop = here ? here.offsetTop - grid.clientHeight / 2 : grid.scrollHeight;
+  const here = grid.querySelector('.here'); grid.scrollTop = here ? here.offsetTop - grid.clientHeight / 2 : pickPage ? 0 : grid.scrollHeight;
 }
 function closePicker() {
   $('#pickDlg').classList.remove('open');
@@ -4375,7 +4414,7 @@ $('#levelGrid').addEventListener('click', e => { const b = e.target.closest('but
 $('#pickBack').addEventListener('click', () => { SND.unlock(); SND.ui(); closePicker(); });
 $('#replayBtn').addEventListener('click', () => { SND.unlock(); SND.ui(); openPicker('pause'); });
 $('#titleReplayBtn').addEventListener('click', () => { SND.unlock(); SND.ui(); openPicker('title'); });
-function replayButtons() { const on = G.frontier > 1; $('#replayBtn').hidden = !on; $('#titleReplayBtn').hidden = !on; }
+function replayButtons() { const on = !special && G.frontier > 1; $('#replayBtn').hidden = !on; $('#titleReplayBtn').hidden = !on; }
 $('#restartBtn').addEventListener('click', restartLevel);
 // the restart button in the header asks once, so a stray tap does not wipe the board
 function openRedo() {
@@ -4395,7 +4434,7 @@ $('#arcadeFace').addEventListener('click', () => {
 $('#nextBtn').addEventListener('click', () => { SND.unlock(); SND.ui(); nextLevel(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#pickDlg').classList.contains('open')) closePicker(); else if (G.paused) resumeGame(); else pauseGame(); } });
 
-function readRecord(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
+function readRecord(key) { try { return JSON.parse(progressStore.getItem(key)); } catch (e) { return null; } }
 // localStorage can acknowledge a write before the browser flushes it to disk.
 // Keep just the latest complete picture, frontier and bin together in a durable transaction.
 let clearDb;
@@ -4418,6 +4457,7 @@ async function openClearRecord() {
   } catch (e) { return fallback; }
 }
 async function persistClear(record) {
+  if (special) return true;
   if (clearDb) try {
     await new Promise((resolve, reject) => {
       const tx = clearDb.transaction('progress', 'readwrite', { durability: 'strict' });
@@ -4425,18 +4465,18 @@ async function persistClear(record) {
       tx.objectStore('progress').put(record, 'latest');
     });
     return true;
-  } catch (e) { /* A restricted browser may still allow localStorage. */ }
-  try { localStorage.setItem('bp.clear', JSON.stringify(record)); return true; } catch (e) { return false; }
+  } catch (e) { /* A restricted browser may still allow progressStore. */ }
+  try { progressStore.setItem('bp.clear', JSON.stringify(record)); return true; } catch (e) { return false; }
 }
 function saveClearRecords(record) {
   try {
-    localStorage.setItem('bp.tower', JSON.stringify(record.tower));
-    localStorage.setItem('bp.level', String(record.frontier));
+    progressStore.setItem('bp.tower', JSON.stringify(record.tower));
+    progressStore.setItem('bp.level', String(record.frontier));
   } catch (e) { } // boot also reads the complete checkpoint
 }
-function loadLevel() { try { const v = parseInt(localStorage.getItem('bp.level'), 10); return v > 0 ? v : 1; } catch (e) { return 1; } }
-function saveClock() { try { localStorage.setItem('bp.clock', String(G.clock)); } catch (e) { } }
-function loadClock(L) { try { const v = parseInt(localStorage.getItem('bp.clock'), 10); return v >= 0 ? v : L; } catch (e) { return L; } } // older saves aged by level number
+function loadLevel() { try { const v = parseInt(progressStore.getItem('bp.level'), 10); return v > 0 ? v : 1; } catch (e) { return 1; } }
+function saveClock() { try { progressStore.setItem('bp.clock', String(G.clock)); } catch (e) { } }
+function loadClock(L) { try { const v = parseInt(progressStore.getItem('bp.clock'), 10); return v >= 0 ? v : L; } catch (e) { return L; } } // older saves aged by level number
 
 // title
 function startGame() {
@@ -4455,7 +4495,7 @@ window.addEventListener('popstate', () => {
   else if (G.paused) resumeGame(); else pauseGame();
 });
 // no pull-to-refresh / page scroll
-document.addEventListener('touchmove', e => { if (e.target.closest && e.target.closest('.levels, #titleDlg .card, #pauseDlg .card')) return; if (e.cancelable) e.preventDefault(); }, { passive: false }); // the level grid scrolls by itself (overscroll contained)
+document.addEventListener('touchmove', e => { if (e.target.closest && e.target.closest('.levels, .card')) return; if (e.cancelable) e.preventDefault(); }, { passive: false }); // the level grid scrolls by itself (overscroll contained)
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('dblclick', e => e.preventDefault());
 
@@ -4494,6 +4534,7 @@ function boot(checkpoint) {
     if (L !== checkpoint.frontier || tower?.layers?.length !== checkpoint.tower.layers.length) saveClearRecords(checkpoint);
     clearClock = checkpoint.clock; tower = checkpoint.tower; L = checkpoint.frontier;
   }
+  L = special ? round.level : Math.max(L, Challenge.restored());
   G.frontier = L; G.clock = Math.max(clearClock, loadClock(L));
   loadBin(bin); loadTower(tower); loadStains(); loadSmears();
   setupLevel(L); binLevelStart();
@@ -4518,7 +4559,9 @@ function frame(now) {
   renderer.render(scene, camera);
 }
 $('#startBtn').disabled = true;
-boot(await openClearRecord());
+let refreshModes;
+boot(special ? null : await openClearRecord());
+refreshModes = installModes(G);
 $('#startBtn').disabled = false;
 requestAnimationFrame(frame);
 // test hooks (harmless in production)
