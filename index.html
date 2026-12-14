@@ -98,9 +98,6 @@ body.cinema footer>*{visibility:hidden}
 .card .levels button:active{transform:translateY(2px);box-shadow:none}
 .card .levels button.here{background:#fff2c9;border-color:#f2b84b;box-shadow:0 2px 0 #f2b84b}
 nav button.nudge{animation:nudge .9s ease-in-out infinite;border-color:#ff8a5c;color:#c2452c;box-shadow:0 2px 0 #ff8a5c}
-#arcadeFace{position:absolute;z-index:11;left:calc(6px + env(safe-area-inset-left));bottom:6px;display:block;width:38px;height:38px;padding:6px;line-height:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-#arcadeFace svg{display:block;width:100%;height:100%;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(1px 2px 1.5px rgba(0,0,0,.35))}
-#arcadeFace:active svg{transform:scale(.88)}
 #reload{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:none;z-index:20;
   background:#fff;border:2px solid #f2b84b;border-radius:16px;padding:16px 22px;font-weight:800;font-size:17px;box-shadow:0 10px 30px #0002}
 @media (max-width:560px){
@@ -153,16 +150,7 @@ html:lang(zh){font-family:system-ui,sans-serif}
   </nav>
 </header>
 <section id="stage"><canvas id="scene" tabindex="-1"></canvas>
-<a id="arcadeFace" href="https://aaffffffffff123-lang.github.io/arcade/" target="_top" data-i18n-aria-label="arcade" aria-label="혐규오락실">
-  <svg viewBox="0 0 48 48" aria-hidden="true">
-    <path d="M24.00 2.84 C27.19 2.93 30.48 3.49 33.44 4.70 C36.39 5.91 39.79 7.65 41.72 10.08 C43.64 12.51 44.41 16.18 44.97 19.28 C45.53 22.39 45.73 25.72 45.08 28.74 C44.42 31.76 43.07 35.11 41.06 37.40 C39.05 39.69 35.87 41.15 33.03 42.47 C30.19 43.79 27.09 45.14 24.00 45.31 C20.91 45.47 17.40 44.72 14.49 43.46 C11.58 42.19 8.30 40.21 6.54 37.72 C4.78 35.22 4.45 31.57 3.93 28.51 C3.41 25.45 2.76 22.23 3.42 19.37 C4.08 16.52 6.10 13.90 7.91 11.36 C9.72 8.82 11.61 5.56 14.29 4.14 C16.97 2.72 20.81 2.75 24.00 2.84 Z" fill="#221D1F"/>
-    <g stroke="#EFF1EC" stroke-width="2.2" stroke-linecap="round" fill="none">
-      <path d="M13.2 8.4V17.9"/><path d="M20.4 6.2V16.6"/><path d="M27.6 6.2V16.6"/><path d="M34.6 8.8V18.3"/>
-    </g>
-    <g fill="#EFF1EC"><ellipse cx="18.1" cy="25.2" rx="2" ry="2.3"/><ellipse cx="29.9" cy="25.2" rx="2" ry="2.3"/></g>
-    <path d="M19.9 32.3a4.6 4.6 0 0 0 8.2 0" fill="none" stroke="#EFF1EC" stroke-width="2.3" stroke-linecap="round"/>
-  </svg>
-</a></section>
+</section>
 <footer>
   <span id="hint" role="status"></span>
   <div class="tools">
@@ -4426,11 +4414,6 @@ function openRedo() {
 $('#redoBtn').addEventListener('click', () => { SND.unlock(); SND.ui(); openRedo(); });
 $('#redoYes').addEventListener('click', () => { SND.ui(); restartLevel(); });
 $('#redoNo').addEventListener('click', () => { resumeGame(); SND.ui(); });
-// 혐규오락실: leave in place from the title, open a new tab once a level is going so it is not lost
-$('#arcadeFace').addEventListener('click', () => {
-  const f = $('#arcadeFace');
-  if (G.mode === 'title') { f.target = '_top'; f.removeAttribute('rel'); } else { f.target = '_blank'; f.rel = 'noopener'; }
-});
 $('#nextBtn').addEventListener('click', () => { SND.unlock(); SND.ui(); nextLevel(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#pickDlg').classList.contains('open')) closePicker(); else if (G.paused) resumeGame(); else pauseGame(); } });
 

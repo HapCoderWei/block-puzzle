@@ -1,6 +1,6 @@
 # Puzzle Block Torture challenge edition
 
-An extension of [Block Puzzle](https://aaffffffffff123-lang.github.io/block-puzzle/), based on [the original repository](https://github.com/aaffffffffff123-lang/block-puzzle) at ec502be. Original notices, arcade link and audio attribution are retained. No new license is asserted over upstream code or assets.
+An extension of [Block Puzzle](https://aaffffffffff123-lang.github.io/block-puzzle/), based on [the original repository](https://github.com/aaffffffffff123-lang/block-puzzle) at ec502be. The start menu links to the original game. Original notices and audio attribution are retained. No new license is asserted over upstream code or assets.
 
 ## Play
 
