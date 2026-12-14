@@ -27,7 +27,7 @@ function report(action,method){
   }
 }
 function announce(){
-  if(parent!==window)parent.postMessage({type:'bpt:ready',query:round.query},Challenge.site);
+  if(parent!==window)parent.postMessage({type:'bpt:ready',query:round.query,lang:document.documentElement.lang},Challenge.site);
 }
 window.addEventListener('message',e=>{
   if(e.source!==parent || parent===window || ![Challenge.site,'https://www.puzzleblocktorture.com'].includes(e.origin))return;
@@ -151,7 +151,10 @@ function installModes(g){
     if(run.result)summary.textContent=run.stats()+(special?'\n'+(run.saved?tr(11)+' '+fmt(Challenge.best(round)):tr(8)):'');
   }
   render();
-  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  new MutationObserver(()=>{
+    render();
+    if(parentOrigin)parent.postMessage({type:'bpt:language',query:round.query,lang:document.documentElement.lang},parentOrigin);
+  }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   if(!special)setInterval(()=>{if(g.mode==='title')render()},60000);
   announce();
   return render;
