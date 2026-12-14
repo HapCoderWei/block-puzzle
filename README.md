@@ -27,6 +27,6 @@ cf deploy dist --dry-run
 cf deploy dist
 ```
 
-The only configured custom domain is game.puzzleblocktorture.com. The site that embeds it is released separately. Standalone sharing stays on the game host. Only a parent on the approved site that acknowledges the game bridge can switch links to the main site.
+The only configured custom domain is game.puzzleblocktorture.com. The site that embeds it is released separately. Standalone sharing stays on the game host. Only a parent on the approved site that acknowledges the game bridge can switch links to the separate /challenges page. Links never target the original homepage player.
 
 Preserve the v1 puzzle mapping. Both daily dates and challenge codes must stay reproducible across deployments. Version future changes separately.

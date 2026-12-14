@@ -15,14 +15,13 @@ const fmt=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2
 const slug=d=>d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6);
 const classicLink=n=>'?challenge='+Challenge.friendCode(n);
 const modeLabel=()=>round.mode==='daily'?tr(0)+' · '+slug(round.key):tr(23)+' · '+round.level;
-let shareBase=location.origin, parentOrigin;
+let shareBase=location.origin+'/', parentOrigin;
 function announce(){
-  if(parent!==window) for(const origin of [Challenge.site,'https://www.puzzleblocktorture.com'])
-    parent.postMessage({type:'bpt:ready',query:round.query},origin);
+  if(parent!==window)parent.postMessage({type:'bpt:ready',query:round.query},Challenge.site);
 }
 window.addEventListener('message',e=>{
   if(e.source!==parent || parent===window || ![Challenge.site,'https://www.puzzleblocktorture.com'].includes(e.origin))return;
-  if(e.data?.type==='bpt:host'){parentOrigin=e.origin;shareBase=Challenge.site;}
+  if(e.data?.type==='bpt:host'){parentOrigin=e.origin;if(e.data.path==='/challenges')shareBase=Challenge.site+'/challenges';}
 });
 function go(query=''){
   if(parentOrigin)parent.postMessage({type:'bpt:change',query},parentOrigin);
@@ -59,7 +58,7 @@ function installModes(g){
     modal.showModal();
   }
   function invite(finished){
-    const url=shareBase+'/'+(special?round.query:classicLink(g.level));
+    const url=shareBase+(special?round.query:classicLink(g.level));
     const title='Puzzle Block Torture · '+(special?modeLabel():tr(22)+' '+g.level);
     const body=finished?run.stats()+'\n'+tr(20):tr(21);
     byId('inviteLabel').textContent=title;
