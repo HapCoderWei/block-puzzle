@@ -16,12 +16,34 @@ const slug=d=>d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6);
 const classicLink=n=>'?challenge='+Challenge.friendCode(n);
 const modeLabel=()=>round.mode==='daily'?tr(0)+' · '+slug(round.key):tr(23)+' · '+round.level;
 let shareBase=location.origin+'/', parentOrigin;
+// Keep standalone links manual. An embedded daily board starts on the host handshake.
+if(parent!==window && round.mode==='daily'){
+  byId('titleDlg').style.visibility='hidden';
+  setTimeout(()=>{byId('titleDlg').style.visibility=''},3500);
+}
+function report(action,method){
+  if(parentOrigin && (special || action==='share')){
+    parent.postMessage({type:'bpt:event',query:round.query,action,method},parentOrigin);
+  }
+}
 function announce(){
   if(parent!==window)parent.postMessage({type:'bpt:ready',query:round.query},Challenge.site);
 }
 window.addEventListener('message',e=>{
   if(e.source!==parent || parent===window || ![Challenge.site,'https://www.puzzleblocktorture.com'].includes(e.origin))return;
-  if(e.data?.type==='bpt:host'){parentOrigin=e.origin;if(e.data.path==='/challenges')shareBase=Challenge.site+'/challenges';}
+  if(e.data?.type!=='bpt:host'||e.data.path!=='/challenges'||e.data.query!==round.query||parentOrigin)return;
+  parentOrigin=e.origin;
+  shareBase=Challenge.site+'/challenges';
+  if(round.mode==='daily' && e.data.autoStart===true){
+    const start=()=>{
+      if(document.hidden)return;
+      document.removeEventListener('visibilitychange',start);
+      if(byId('titleDlg').classList.contains('open'))byId('startBtn').click();
+      byId('titleDlg').style.visibility='';
+    };
+    document.addEventListener('visibilitychange',start);
+    start();
+  }
 });
 function go(query=''){
   if(parentOrigin)parent.postMessage({type:'bpt:change',query},parentOrigin);
@@ -37,11 +59,14 @@ function text(container,id){
 }
 const run={
   start:0,hints:0,result:null,
-  begin(){this.start=performance.now();this.hints=0;this.result=null},
+  begin(){this.start=performance.now();this.hints=0;this.result=null;report('start')},
   done(g){
     const ms=Math.max(1,Math.round(performance.now()-this.start));
     this.result={ms,cuts:g.cutsTotal-g.cutsLeft,hints:this.hints,level:g.level};
-    if(special)this.saved=Challenge.finish(round,ms);
+    if(special){
+      this.saved=Challenge.finish(round,ms);
+      report('complete');
+    }
   },
   stats(){const r=this.result;return fmt(r.ms)+' · '+tr(13)+' '+r.cuts+' · '+tr(12)+' '+r.hints}
 };
@@ -66,10 +91,11 @@ function installModes(g){
     const field=byId('link');field.value=url;
     const native=byId('native');
     native.hidden=!navigator.share;
-    native.onclick=async()=>{try{await navigator.share({title,text:title+'\n'+body,url})}catch(e){if(e.name!=='AbortError')field.select()}};
+    native.onclick=async()=>{try{await navigator.share({title,text:title+'\n'+body,url});report('share','native')}catch(e){if(e.name!=='AbortError')field.select()}};
     byId('copy').onclick=async()=>{
-      try{await navigator.clipboard.writeText(finished?title+'\n'+body+'\n'+url:url);msg.textContent=tr(15)}
-      catch{field.focus();field.select();if(document.execCommand('copy'))msg.textContent=tr(15)}
+      try{await navigator.clipboard.writeText(finished?title+'\n'+body+'\n'+url:url)}
+      catch{field.focus();field.select();if(!document.execCommand('copy'))return}
+      msg.textContent=tr(15);report('share','copy');
     };
     panel(share);
   }
